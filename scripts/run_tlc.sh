@@ -19,7 +19,8 @@ if ! command -v java >/dev/null 2>&1; then
 fi
 
 echo "Running TLC on laptop.tla with laptop.cfg..."
-java -cp "$JAR" tlc2.TLC -config laptop.cfg laptop.tla
+# Use a throughput-optimized GC as recommended by TLC to improve performance
+java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -config laptop.cfg laptop.tla
 rc=$?
 echo "TLC exit code: $rc"
 exit $rc
