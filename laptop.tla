@@ -1,5 +1,6 @@
-EXTENDS Naturals
+---- MODULE laptop ----
 
+EXTENDS Naturals
 
 CONSTANTS BatteryMax, ChargeRate, DischargeRate,
                     MaxBrightness, SleepTimeout, ThermalMax, FanMax,
@@ -68,24 +69,24 @@ AdjustFan(speed) ==
     /\ UNCHANGED <<power, battery, lid, charger, display, brightness, wifi, bluetooth, cpuMode, temperature, sleepTimer>>
 
 ThermalTick ==
-    /\ IF cpuMode = "performance" THEN tempRise = 3
-         ELSE IF cpuMode = "balanced" THEN tempRise = 2
-         ELSE tempRise = 1
-    /\ temperature' = IF temperature + tempRise - fan <= ThermalMax
-                                        THEN temperature + tempRise - fan
-                                        ELSE ThermalMax
-    /\ UNCHANGED <<power, battery, lid, charger, display, brightness, wifi, bluetooth, cpuMode, fan, sleepTimer>>
+    LET tempRise == IF cpuMode = "performance" THEN 3
+                    ELSE IF cpuMode = "balanced" THEN 2
+                    ELSE 1
+    IN /\ temperature' = IF temperature + tempRise - fan <= ThermalMax
+                        THEN temperature + tempRise - fan
+                        ELSE ThermalMax
+       /\ UNCHANGED <<power, battery, lid, charger, display, brightness, wifi, bluetooth, cpuMode, fan, sleepTimer>>
 
 TickBatteryAndTimer ==
-    /\ sleepTimer' = IF power = "on" /\\ display = "off" /\ sleepTimer < SleepTimeout
+    /\ sleepTimer' = IF power = "on" /\ display = "off" /\ sleepTimer < SleepTimeout
                                      THEN sleepTimer + 1
                                      ELSE IF power = "on" /\ display = "on" THEN 0 ELSE sleepTimer
     /\ IF charger = TRUE
              THEN battery' = IF battery + ChargeRate > BatteryMax THEN BatteryMax ELSE battery + ChargeRate
-             ELSE IF power = "on"
-                        THEN battery' = IF display = "on" THEN
-                                                                IF battery >= DisplayDrain THEN battery - DisplayDrain ELSE 0
-                                                                ELSE IF battery >= IdleDrain THEN battery - IdleDrain ELSE 0
+            ELSE IF power = "on"
+                       THEN battery' = IF display = "on" THEN
+                                                IF battery >= DisplayDrain THEN battery - DisplayDrain ELSE 0
+                                                ELSE IF battery >= IdleDrain THEN battery - IdleDrain ELSE 0
                         ELSE battery' = IF battery >= SuspendDrain THEN battery - SuspendDrain ELSE 0
     /\ UNCHANGED <<power, lid, charger, display, brightness, wifi, bluetooth, cpuMode, temperature, fan>>
 
@@ -156,3 +157,5 @@ PROPERTY == <> (power = "on" /\ lid = "open" /\ display = "on")
 \*   CPU modes, thermal and fan behavior, and an auto-suspend timer.
 \* - Charging and discharging drains are parametrized by constants in `laptop.cfg`.
 \* - Adjust or extend constants in `laptop.cfg` for different scenarios.
+
+====
