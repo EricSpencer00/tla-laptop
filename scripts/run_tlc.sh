@@ -6,6 +6,7 @@ set -euo pipefail
 # into `tools/tla2tools.jar` and runs TLC on `laptop.tla` using `laptop.cfg`.
 
 JAR=${1:-tools/tla2tools.jar}
+CONFIG=${2:-laptop.cfg}
 
 if [ ! -f "$JAR" ]; then
   mkdir -p "$(dirname "$JAR")"
@@ -18,9 +19,9 @@ if ! command -v java >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "Running TLC on laptop.tla with laptop.cfg..."
+echo "Running TLC on laptop.tla with $CONFIG..."
 # Use a throughput-optimized GC as recommended by TLC to improve performance
-java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -config laptop.cfg laptop.tla
+java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -config "$CONFIG" laptop.tla
 rc=$?
 echo "TLC exit code: $rc"
 exit $rc
